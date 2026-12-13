@@ -37,24 +37,29 @@ VENDOR_API_KEYS: dict[str, tuple[str, ...]] = {
 }
 
 # Offline fallback model lists (mirror of actrouter's models_catalog.yaml), used
-# only when ActRouter's ``GET /v1/models`` cannot be consulted.
+# only when ActRouter's ``GET /v1/models`` cannot be consulted. Each lists up to
+# three catalog ids, newest first, that the provider still serves: retired
+# models are checked against ActLLMInfer's price table by the tests
+# (tests/test_vendors.py). Refreshed 2026-12-13.
 FALLBACK_FAMILY_MODELS: dict[str, tuple[str, ...]] = {
-    "openai": ("gpt-5.5", "gpt-5.4-mini", "gpt-5-mini"),
-    "anthropic": ("claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5"),
-    "google": ("gemini-3-pro-preview", "gemini-3-flash-preview", "gemini-2.5-pro"),
-    "deepseek": ("deepseek-chat", "deepseek-reasoner", "deepseek-coder"),
-    "xai": ("grok-4", "grok-4-fast-reasoning", "grok-3"),
+    "openai": ("gpt-5.6", "gpt-5.5", "gpt-5.4-mini"),
+    "anthropic": ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"),
+    "google": ("gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.5-flash"),
+    "deepseek": ("deepseek-coder",),
+    "xai": ("grok-4.7", "grok-4.6", "grok-4.20"),
+    # mistral-medium-latest: deprecation date 2027-04-30
     "mistral": ("mistral-large-latest", "mistral-medium-latest", "mistral-small-latest"),
     "cohere": ("command-a-03-2025", "command-r-plus-08-2024", "command-r-08-2024"),
     "meta": ("llama-4-maverick", "llama-4-scout", "llama-3.3-70b-instruct"),
-    "alibaba": ("qwen3-next-80b-a3b-instruct", "qwen3-vl-235b-a22b-instruct", "qwen-max"),
-    "moonshot": ("kimi-k2.5", "kimi-k2-thinking", "kimi-k2-0711-preview"),
-    "zhipuai": ("glm-4.6", "glm-4.5", "glm-4.5-air"),
-    "minimax": ("minimax-m2.1", "minimax-m2", "minimax-m1"),
+    # qwen-max: deprecation date 2027-03-01
+    "alibaba": ("qwen-max",),
+    "moonshot": ("kimi-k3", "kimi-k2.6"),
+    "zhipuai": ("glm-5.3", "glm-5.2", "glm-4.7"),
+    "minimax": ("MiniMax-M3", "MiniMax-M2.5", "minimax-m2.1"),
     "nvidia_nim": (
-        "meta/llama-4-maverick-17b-128e-instruct",
+        "deepseek-ai/deepseek-v4-pro",
+        "deepseek-ai/deepseek-v4-flash",
         "meta/llama-3.3-70b-instruct",
-        "nvidia/llama-3.1-nemotron-70b-instruct",
     ),
 }
 

@@ -13,6 +13,8 @@ sys.path.insert(0, str(SRC))
 from actllminfer.runnables import RunnableLambda  # noqa: E402
 
 from actdecor import (  # noqa: E402
+    FALLBACK_FAMILY_MODELS,
+    VENDOR_API_KEYS,
     available_candidate_models,
     detect_available_vendors,
     probe_vendor,
@@ -136,7 +138,7 @@ def test_candidates_empty_when_no_vendors():
 
 def test_candidates_fallback_map_used_without_catalog():
     out = available_candidate_models({"anthropic"})
-    assert "claude-haiku-4-5" in out
+    assert out == list(FALLBACK_FAMILY_MODELS["anthropic"]) and "claude-haiku-5-5" in out
 
 
 def test_candidates_uses_router_client_list_models():
@@ -152,7 +154,32 @@ def test_candidates_falls_back_when_list_models_unavailable():
         pass  # no list_models method
 
     out = available_candidate_models({"openai"}, router_client=RC())
-    assert "gpt-5-mini" in out  # came from the fallback map
+    assert out == list(FALLBACK_FAMILY_MODELS["openai"])  # came from the fallback map
+
+
+#: catalog family -> provider in ActLLMInfer's price table (None: no list price)
+_PRICE_PROVIDER = {
+    "openai": "openai", "anthropic": "anthropic", "google": "google", "deepseek": "deepseek",
+    "xai": "xai", "mistral": "mistral", "cohere": "cohere", "alibaba": "alibaba",
+    "moonshot": "moonshot", "zhipuai": "zhipuai", "minimax": "minimax",
+    "meta": None, "nvidia_nim": None,
+}
+
+
+def test_fallback_lists_cover_every_vendor():
+    assert set(FALLBACK_FAMILY_MODELS) == set(VENDOR_API_KEYS) == set(_PRICE_PROVIDER)
+    assert all(FALLBACK_FAMILY_MODELS.values())
+
+
+@pytest.mark.parametrize("family", sorted(f for f, p in _PRICE_PROVIDER.items() if p))
+def test_fallback_lists_name_no_retired_model(family):
+    pricing = pytest.importorskip("actllminfer.pricing")
+    if not hasattr(pricing, "get_lifecycle"):
+        pytest.skip("installed actllminfer predates lifecycle records")
+    for model in FALLBACK_FAMILY_MODELS[family]:
+        lifecycle = pricing.get_lifecycle(model, provider=_PRICE_PROVIDER[family])
+        assert lifecycle is not None, f"{family}/{model} is not in ActLLMInfer's price table"
+        assert lifecycle.status != "retired", f"{family}/{model} retired on {lifecycle.deprecation_date}"
 
 
 # ---------------------------------------------------------------------------
